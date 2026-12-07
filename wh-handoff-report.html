@@ -286,6 +286,15 @@
     .clockin-reminder { margin:14px 16px 0; }
     .success-card { padding:40px 24px; }
   }
+
+  /* Meal break outcome + initials */
+  .break-meal-opts { display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:200px; border-radius:6px; }
+  .break-meal-head { width:100%; font-size:13px; color:var(--dark); margin-bottom:2px; }
+  .break-meal-opts label { flex:1 1 calc(50% - 4px); display:flex; align-items:center; justify-content:center; text-align:center; padding:9px 10px; background:var(--cream); border:1px solid var(--border); border-radius:6px; font-size:12px; line-height:1.3; cursor:pointer; color:var(--dark); }
+  .break-meal-opts input { display:none; }
+  .break-meal-opts label.on { background:var(--clay); border-color:var(--clay); color:#fff; font-weight:600; }
+  .break-meal-opts label.premium.on { background:#231B17; border-color:#231B17; }
+  .break-init { width:84px; padding:9px 8px; border:1px solid var(--border); border-radius:6px; font-size:13px; text-transform:uppercase; text-align:center; background:#fff; font-family:inherit; color:var(--dark); align-self:flex-end; }
 </style>
 </head>
 <body>
@@ -1165,8 +1174,9 @@
         breaks:[{ id:'o-f-rest1', name:'Rest break', rule:'Take mid-shift, around 12:15p' }] },
     ];
     return [
-      { slot:'a', guide:'Meal waiver signed — no meal break. 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:30a' }] },
+      { slot:'a', guide:'Meal waiver signed — no meal break needed, but mark the meal line daily. 1 rest break (10 min, clocked in).',
+        breaks:[{ id:'o-a-meal', name:'Meal break', meal:true, rule:'Waiver on file — mark "waiver" unless a meal was taken' },
+                { id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:30a' }] },
       { slot:'b', guide:'Meal break must start before 12:00p (30 min, clocked out). 2 rest breaks (10 min each, clocked in) — one before & one after the meal.',
         breaks:[{ id:'o-b-meal', name:'Meal break', meal:true, rule:'Must START before 12:00p (before 5th hour ends)' },
                 { id:'o-b-rest1', name:'Rest break 1', rule:'Take before meal break, around 9:30a' },
@@ -1189,6 +1199,7 @@
     });
     box.innerHTML = html;
     box.querySelectorAll('input[type="checkbox"]').forEach(cb => { if (was[cb.id]) cb.checked = true; });
+    enhanceBreaks();
   }
 
   // Re-apply everything that depends on the date (Saturday vs. other days)
@@ -1242,13 +1253,63 @@
   }
 
 
+  // ── Breaks: meal outcome (taken / offered & declined / premium owed) + employee initials ──
+  var MEAL_OPTS = [['taken','Took 30-min meal before end of hour 5'], ['waiver','Shift 6 hrs or less, waiver on file'], ['declined','Voluntarily declined'], ['premium','Not able to take']];
+  var breakState = {};
+  function isMeal(id) { return /-meal$/.test(id); }
+  function mealStatus(id) { return (breakState[id] || {}).status || ''; }
+  function breakInit(id) { const el = document.getElementById(id + '-init'); return el ? el.value.trim().toUpperCase() : ''; }
+  function breakResult(id) {
+    if (isMeal(id)) {
+      const s = mealStatus(id);
+      return s === 'taken' ? 'Took 30-min meal before end of hour 5' : s === 'waiver' ? 'Shift 6 hrs or less, waiver on file' : s === 'declined' ? 'Voluntarily declined' : s === 'premium' ? '⚠ Not able to take' : '⚠ Not marked';
+    }
+    const cb = document.getElementById(id);
+    return cb && cb.checked ? 'Taken' : '⚠ Not taken';
+  }
+  function enhanceBreaks() {
+    document.querySelectorAll('.break-row').forEach(row => {
+      if (row.dataset.enh) return;
+      const cb = row.querySelector('input[type="checkbox"]'); if (!cb) return;
+      row.dataset.enh = '1';
+      const id = cb.id, st = breakState[id] || (breakState[id] = { status:'', init:'' });
+      if (isMeal(id)) {
+        const label = row.querySelector('.break-cb-label'); label.style.display = 'none';
+        const head = label.querySelector('.break-cb-text').innerHTML.replace(/^Meal break taken/, 'Meal break');
+        // Waiver option only on shifts of 6 hrs or less (their rule text mentions the waiver)
+        const allowWaiver = /waiver/i.test(label.textContent);
+        if (!allowWaiver && st.status === 'waiver') st.status = '';
+        const wrap = document.createElement('div'); wrap.className = 'break-meal-opts';
+        wrap.innerHTML = `<div class="break-meal-head">${head}</div>` + MEAL_OPTS.filter(([v]) => v !== 'waiver' || allowWaiver).map(([v, t]) =>
+          `<label class="${v}${st.status === v ? ' on' : ''}"><input type="radio" name="${id}-status" value="${v}"${st.status === v ? ' checked' : ''}>${t}</label>`).join('');
+        wrap.addEventListener('change', e => {
+          st.status = e.target.value; cb.checked = st.status === 'taken';
+          wrap.querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+          wrap.classList.remove('error-field');
+        });
+        row.insertBefore(wrap, label);
+        cb.checked = st.status === 'taken';
+      }
+      const ini = document.createElement('input');
+      ini.className = 'break-init'; ini.id = id + '-init'; ini.maxLength = 4; ini.placeholder = 'Initials'; ini.autocomplete = 'off'; ini.value = st.init;
+      ini.addEventListener('input', () => { st.init = ini.value; ini.classList.remove('error-field'); });
+      row.appendChild(ini);
+    });
+  }
+  function clearBreakState(root) {
+    root.querySelectorAll('.break-row input[type="checkbox"]').forEach(cb => breakState[cb.id] = { status:'', init:'' });
+    root.querySelectorAll('.break-meal-opts input').forEach(i => i.checked = false);
+    root.querySelectorAll('.break-meal-opts label').forEach(l => l.classList.remove('on'));
+    root.querySelectorAll('.break-init').forEach(i => i.value = '');
+  }
+
   function collectBreaks(prefix) {
     const results = [];
     breakPlan(prefix).forEach(role => {
       if (slotNames[role.slot] === 'Not scheduled') return;
       role.breaks.forEach(b => {
         const cb = document.getElementById(b.id);
-        results.push(slotLabel(role.slot) + ' — ' + b.name + ': ' + (cb && cb.checked ? 'Taken' : '⚠ Not taken'));
+        results.push(slotLabel(role.slot) + ' — ' + b.name + ': ' + breakResult(b.id) + (breakInit(b.id) ? ' · ' + breakInit(b.id) : ''));
       });
     });
     return results.join('\n') || '—';
@@ -1444,6 +1505,21 @@
       return { msg:'Describe what was delivered.', el:delDetail };
     }
 
+    // 5. Breaks — every meal needs an outcome + initials; every rest break taken needs initials
+    for (const role of breakPlan(p)) {
+      if (slotNames[role.slot] === 'Not scheduled') continue;
+      for (const b of role.breaks) {
+        const ini = document.getElementById(b.id + '-init');
+        if (isMeal(b.id) && !mealStatus(b.id)) {
+          const w = ini.parentNode.querySelector('.break-meal-opts'); w.classList.add('error-field');
+          return { msg:'Mark the meal break for ' + slotLabel(role.slot) + ': took meal, waiver on file, voluntarily declined, or not able to take.', el:w };
+        }
+        if ((isMeal(b.id) || document.getElementById(b.id).checked) && ini && !ini.value.trim()) {
+          ini.classList.add('error-field');
+          return { msg:'Add employee initials for the ' + b.name.toLowerCase() + ' — ' + slotLabel(role.slot) + '.', el:ini };
+        }
+      }
+    }
 
     // 6. Submitted by
     if (!document.getElementById('completed-by-meta').value.trim()) {
@@ -1515,7 +1591,7 @@
       if (last && last.label === it.label && !it.reason) last.texts.push(it.text);
       else out.push({ label: it.label, texts: [it.text], reason: it.reason });
     });
-    return out.map(g => `<span style="color:${g.reason || g.label === 'Break not taken' ? RED : '#231B17'};"><b>${h(g.label)}:</b> ${h(g.texts.join(', '))}${g.reason ? `<br><i>Reason:</i> ${h(g.reason)}` : ''}</span>`);
+    return out.map(g => `<span style="color:${g.reason || /^(Break not taken|Meal premium owed)$/.test(g.label) ? RED : '#231B17'};"><b>${h(g.label)}:</b> ${h(g.texts.join(', '))}${g.reason ? `<br><i>Reason:</i> ${h(g.reason)}` : ''}</span>`);
   }
 
   function emailSec(title, inner) {
@@ -1534,22 +1610,22 @@
   function fmtBreak(l) {
     const i = l.lastIndexOf(': ');
     const html = i > 0 ? `<b>${h(l.slice(0, i))}:</b> ${h(l.slice(i + 2))}` : h(l);
-    return l.includes('Not taken') ? `<span style="color:${RED};">${html}</span>` : html;
+    return l.includes('⚠') ? `<span style="color:${RED};">${html}</span>` : html;
   }
 
+  // Email body stays short: a one-line checklist tally + the break log (the daily meal/rest record).
+  // Anything missed, flagged or noted already shows in the Needs Attention boxes at the top.
   function formatBlockHtml(label, data) {
     if (!data) return `<div style="color:${MUTED};font-style:italic;">Not submitted.</div>`;
-    const flagList = data.flag_list || (data.flags === 'None' ? [] : data.flags.split('\n'));
-    let out = '';
-    out += emailSec('Role Responsibilities', emailLines(data.role_resp, fmtRole));
-    (data.sections || []).forEach(sec => { out += emailSec(h(sec.title), emailLines(sec.text, fmtCheck)); });
-    out += emailSec('Client Issues', data.client_issue === 'None' ? 'None' : boldLabel(data.client_issue));
-    out += emailSec('Flags', flagList.length ? flagList.map(f => `<div style="margin:3px 0;">• ${boldLabel(f)}</div>`).join('') : 'None');
+    let done = 0, total = 0;
+    [data.role_resp, ...(data.sections || []).map(sec => sec.text)].forEach(t => String(t || '').split('\n').forEach(l => {
+      l = l.trim(); if (/^(✅|❌|⚠)/.test(l)) { total++; if (l.startsWith('✅')) done++; }
+    }));
+    let out = `<div style="margin:0 0 14px;font-size:14px;">Checklist: <b>${done} of ${total}</b> tasks completed${done < total ? ' — anything missed is listed under Needs Attention' : ' ✓'}</div>`;
     out += emailSec('Breaks', emailLines(data.breaks, fmtBreak));
-    out += emailSec('Deliveries', data.deliveries === 'No' ? 'None' : `<b>Yes</b> — ${h(data.deliveries.replace(/^Yes — /, ''))}`);
-    out += emailSec(label === 'Closing' || label === 'Saturday' ? 'Notes for Management' : 'Handoff Notes', data.notes && data.notes !== '—' ? h(data.notes) : 'None');
     return out;
   }
+
 
   function formatBlock(label, data) {
     if (!data) return 'Not submitted.';
@@ -1639,6 +1715,7 @@
     if (!shift) return;
     const root = document.getElementById('shift-' + shift); const p = PREFIX[shift];
     root.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    clearBreakState(root);
     root.querySelectorAll('textarea, .role-initials input').forEach(el => el.value = '');
     root.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
     root.querySelectorAll('.flag-expand, .client-detail-wrap, .email-detail-wrap, .nd-reason').forEach(el => el.classList.remove('open'));
@@ -1849,7 +1926,8 @@
       });
     });
     breakPlan(p).filter(role => slotNames[role.slot] !== 'Not scheduled').forEach(role => role.breaks.forEach(b => {
-      if (!document.getElementById(b.id).checked) items.push({ label:'Break not taken', text: slotLabel(role.slot) + ' — ' + b.name });
+      if (isMeal(b.id)) { if (mealStatus(b.id) === 'premium') items.push({ label:'Meal premium owed', text: slotLabel(role.slot) + ' — ' + b.name }); }
+      else if (!document.getElementById(b.id).checked) items.push({ label:'Break not taken', text: slotLabel(role.slot) + ' — ' + b.name });
     }));
     return items;
   }
@@ -1923,8 +2001,79 @@
     }
   })();
 
+
+  // ── Draft autosave: if the iPad reloads the page, everything typed so far comes back ──
+  const DRAFT_KEY = STORAGE_KEY + 'draft';
+  let restoringDraft = false;
+  function draftStores() { const out = [store]; try { if (sessionStorage !== store) out.push(sessionStorage); } catch (e) {} return out; }
+  function saveDraft() {
+    if (restoringDraft) return;
+    const fields = {};
+    document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
+      if (el.id === 'shift-date' || el.id.startsWith('slot-') || el.classList.contains('break-init') || el.type === 'radio') return;
+      fields[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    const bullets = [...document.querySelectorAll('li > input[type="checkbox"]')].map(cb => cb.checked);
+    const d = { t: Date.now(), date: document.getElementById('shift-date').value, shift: currentShift,
+      by: document.getElementById('completed-by-meta').value, slotNames, shiftMeta, deliveryState,
+      breaks: breakState, fields, bullets };
+    const json = JSON.stringify(d);
+    draftStores().forEach(s => { try { s.setItem(DRAFT_KEY, json); } catch (e) {} });
+  }
+  function loadDraft() {
+    let best = null;
+    draftStores().forEach(s => { try { const d = JSON.parse(s.getItem(DRAFT_KEY) || 'null'); if (d && (!best || d.t > best.t)) best = d; } catch (e) {} });
+    return best;
+  }
+  function restoreDraft() {
+    const d = loadDraft();
+    if (!d || d.date !== todayLocal()) { draftStores().forEach(s => { try { s.removeItem(DRAFT_KEY); } catch (e) {} }); return; }
+    restoringDraft = true;
+    try {
+      Object.assign(slotNames, d.slotNames || {});
+      Object.keys(d.shiftMeta || {}).forEach(k => shiftMeta[k] = d.shiftMeta[k]);
+      // Breaks: outcome buttons, hidden checkbox & initials
+      Object.entries(d.breaks || {}).forEach(([id, st]) => {
+        breakState[id] = { status: st.status || '', init: st.init || '' };
+        const cb = document.getElementById(id); if (!cb) return;
+        const row = cb.closest('.break-row');
+        if (isMeal(id)) {
+          cb.checked = st.status === 'taken';
+          row && row.querySelectorAll('.break-meal-opts label').forEach(l => {
+            const i = l.querySelector('input'); i.checked = i.value === st.status; l.classList.toggle('on', i.checked);
+          });
+        }
+        const ini = document.getElementById(id + '-init'); if (ini) ini.value = st.init || '';
+      });
+      // Every other field — firing "change" re-opens flag details, "Not completed" reasons, etc.
+      Object.entries(d.fields || {}).forEach(([id, v]) => {
+        const el = document.getElementById(id); if (!el || el.id === 'completed-by-meta') return;
+        if (el.type === 'checkbox') { if (el.checked === v) return; el.checked = v; }
+        else { if (el.value === v) return; el.value = v; }
+        el.dispatchEvent(new Event('change', { bubbles:true }));
+      });
+      const bl = document.querySelectorAll('li > input[type="checkbox"]');
+      (d.bullets || []).forEach((v, i) => { const cb = bl[i]; if (cb && cb.checked !== v) toggleBullet(cb.closest('li')); });
+      Object.entries(d.deliveryState || {}).forEach(([p, v]) => {
+        if (!v) return; const keep = (d.fields || {})[p + '-delivery-detail'];
+        selectDelivery(p, v); const det = document.getElementById(p + '-delivery-detail'); if (det && keep) det.value = keep;
+      });
+      if (d.shift) selectShift(d.shift);
+      document.getElementById('completed-by-meta').value = d.by || '';
+      updateSlotNames(); updateProgress();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    } catch (e) { console.warn('Draft restore skipped', e); }
+    restoringDraft = false;
+  }
+  ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, () => setTimeout(saveDraft, 0), true));
+  document.addEventListener('visibilitychange', saveDraft);
+  window.addEventListener('pagehide', saveDraft);
+  setInterval(saveDraft, 5000);
+
   refreshTimes();
   updatePills();
+  restoreDraft();
 </script>
 </body>
 </html>
