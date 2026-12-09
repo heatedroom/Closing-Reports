@@ -295,6 +295,12 @@
   .break-meal-opts label.on { background:var(--clay); border-color:var(--clay); color:#fff; font-weight:600; }
   .break-meal-opts label.premium.on { background:#231B17; border-color:#231B17; }
   .break-init { width:84px; padding:9px 8px; border:1px solid var(--border); border-radius:6px; font-size:13px; text-transform:uppercase; text-align:center; background:#fff; font-family:inherit; color:var(--dark); align-self:flex-end; }
+
+  /* Validation: make the problem impossible to miss */
+  .break-meal-opts.error-field, .role-item .error-field { outline:2px solid var(--error); outline-offset:3px; }
+  .break-init.error-field { outline:2px solid var(--error); }
+  .err-banner { position:fixed; left:12px; right:12px; top:12px; z-index:9999; background:#C62F1A; color:#fff; padding:14px 18px; border-radius:10px; font-size:15px; font-weight:600; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,.25); display:none; }
+  .err-banner.show { display:block; }
 </style>
 </head>
 <body>
@@ -834,7 +840,7 @@
   // ── Santa Monica team (management & front desk only, from NetGym roster Oct 2026) — update here when the roster changes ──
   const TEAM = {
     'Management': ['Amber Cardullo', 'Monica Nordlin', 'Natalie Tankersley', 'April Clark', 'Peyton Fishel'],
-    'Front Desk Concierge': ['Alexis Young', 'Clarissa Barron', 'Emily Robison', 'Gracie Reardon', 'Hailey Gordon', 'Jade LeBleu', 'Joy Darlene', 'Macey Jones', 'Melanea Strauss', 'Meredith Goacher'],
+    'Front Desk Concierge': ['Alexis Young', 'Ariel Raphoon', 'Clarissa Barron', 'Emily Robison', 'Gracie Reardon', 'Hailey Gordon', 'Jade LeBleu', 'Joy Darlene', 'Macey Jones', 'Melanea Strauss', 'Meredith Goacher'],
   };
 
   function teamOptions(placeholder) {
@@ -1309,6 +1315,15 @@
     return null;
   }
 
+  // Validation message pinned to the top of the screen, so it's visible wherever the page scrolls to
+  function showErrBanner(msg) {
+    let b = document.getElementById('err-banner');
+    if (!b) { b = document.createElement('div'); b.id = 'err-banner'; b.className = 'err-banner'; b.onclick = () => b.classList.remove('show'); document.body.appendChild(b); }
+    b.textContent = '⚠ ' + msg + '  (tap to close)';
+    b.classList.add('show');
+    clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 9000);
+  }
+
   function saveBlock(shift, opts = {}) {
     const alertEl = document.getElementById('save-alert-' + shift);
     const problem = validateBlock(shift);
@@ -1316,6 +1331,7 @@
       alertEl.textContent = '⚠ ' + problem.msg;
       alertEl.classList.add('show');
       problem.el.scrollIntoView({ behavior:'smooth', block:'center' });
+      showErrBanner(problem.msg);
       return false;
     }
     alertEl.classList.remove('show');
