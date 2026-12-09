@@ -1042,7 +1042,9 @@
   var MEAL_OPTS = [['taken','Took 30-min meal before end of hour 5'], ['waiver','Shift 6 hrs or less, waiver on file'], ['declined','Voluntarily declined'], ['premium','Not able to take']];
   var breakState = {};
   function isMeal(id) { return /-meal$/.test(id); }
-  function mealStatus(id) { return (breakState[id] || {}).status || ''; }
+  function bs(id) { return breakState[id] || (breakState[id] = { status:'', init:'' }); }
+  // The buttons on screen are the source of truth; breakState is only the autosave copy
+  function mealStatus(id) { const r = document.querySelector('input[name="' + id + '-status"]:checked'); return r ? r.value : (breakState[id] || {}).status || ''; }
   function breakInit(id) { const el = document.getElementById(id + '-init'); return el ? el.value.trim().toUpperCase() : ''; }
   function breakResult(id) {
     if (isMeal(id)) {
@@ -1068,7 +1070,7 @@
         wrap.innerHTML = `<div class="break-meal-head">${head}</div>` + MEAL_OPTS.filter(([v]) => v !== 'waiver' || allowWaiver).map(([v, t]) =>
           `<label class="${v}${st.status === v ? ' on' : ''}"><input type="radio" name="${id}-status" value="${v}"${st.status === v ? ' checked' : ''}>${t}</label>`).join('');
         wrap.addEventListener('change', e => {
-          st.status = e.target.value; cb.checked = st.status === 'taken';
+          bs(id).status = e.target.value; cb.checked = e.target.value === 'taken';
           wrap.querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
           wrap.classList.remove('error-field');
         });
@@ -1077,12 +1079,12 @@
       }
       const ini = document.createElement('input');
       ini.className = 'break-init'; ini.id = id + '-init'; ini.maxLength = 4; ini.placeholder = 'Initials'; ini.autocomplete = 'off'; ini.value = st.init;
-      ini.addEventListener('input', () => { st.init = ini.value; ini.classList.remove('error-field'); });
+      ini.addEventListener('input', () => { bs(id).init = ini.value; ini.classList.remove('error-field'); });
       row.appendChild(ini);
     });
   }
   function clearBreakState(root) {
-    root.querySelectorAll('.break-row input[type="checkbox"]').forEach(cb => breakState[cb.id] = { status:'', init:'' });
+    root.querySelectorAll('.break-row input[type="checkbox"]').forEach(cb => { const s = bs(cb.id); s.status = ''; s.init = ''; });
     root.querySelectorAll('.break-meal-opts input').forEach(i => i.checked = false);
     root.querySelectorAll('.break-meal-opts label').forEach(l => l.classList.remove('on'));
     root.querySelectorAll('.break-init').forEach(i => i.value = '');
@@ -1808,7 +1810,7 @@
       Object.keys(d.shiftMeta || {}).forEach(k => shiftMeta[k] = d.shiftMeta[k]);
       // Breaks: outcome buttons, hidden checkbox & initials
       Object.entries(d.breaks || {}).forEach(([id, st]) => {
-        breakState[id] = { status: st.status || '', init: st.init || '' };
+        Object.assign(bs(id), { status: st.status || '', init: st.init || '' });
         const cb = document.getElementById(id); if (!cb) return;
         const row = cb.closest('.break-row');
         if (isMeal(id)) {
