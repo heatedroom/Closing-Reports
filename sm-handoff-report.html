@@ -928,7 +928,7 @@
   }
   const SLOT_TIMES = {
     a: { wkday:'5:45a – 10:30a', fri:'5:45a – 10:30a', wkend:'7a – 10:30a' },
-    b: { wkday:'7a – 2p',        fri:'7a – 2p',        wkend:'8a – 2p' },
+    b: { wkday:'7a – 1p',        fri:'7a – 2p',        wkend:'8a – 2p' },
     c: { wkday:'10:30a – 2p',    fri:'10:30a – 2p',    wkend:'10:30a – 2p' },
     d: { wkday:'3:15p – 9p',     fri:'4:30p – 8p',     wkend:'3:15p – 8p' },
     e: { wkday:'3:15p – 9p',     fri:'4:30p – 8p',     wkend:'3:15p – 8p' },
@@ -943,6 +943,9 @@
       return [
         { slot:'a', guide: wk ? 'No meal break. 1 rest break (10 min, clocked in).' : 'No meal break (under 5 hrs). 1 rest break (10 min, clocked in).',
           breaks:[{ id:'o-a-rest1', name:'Rest break', rule: wk ? 'Take mid-shift, around 8:45a' : 'Take mid-shift, around 8:00a' }] },
+        // Mon–Thu the 7a shift ends at 1p: no meal break, 1 rest break. Friday & weekends unchanged.
+        t === 'wkday' ? { slot:'b', guide:'No meal break. 1 rest break (10 min, clocked in).',
+          breaks:[{ id:'o-b-rest1', name:'Rest break', rule:'Take mid-shift, around 10:00a' }] } :
         { slot:'b', guide: wk ? 'Meal break must start before 1:00p (30 min, clocked out) — skip only if a meal waiver is on file. 1 rest break (10 min, clocked in).'
                               : 'Meal break must start before 12:00p (30 min, clocked out). 2 rest breaks (10 min each, clocked in) — one before & one after the meal.',
           breaks: wk ? [{ id:'o-b-meal', name:'Meal break', meal:true, rule:'Must START before 1:00p — skip only with a meal waiver on file' },
