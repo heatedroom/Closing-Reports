@@ -957,12 +957,9 @@
           breaks:[{ id:'o-c-rest1', name:'Rest break', rule:'Take mid-shift, around 12:15p' }] },
       ];
     }
-    const plan = t === 'wkday'
-      ? { guide:'Meal break must start before 8:15p (30 min, clocked out) — skip only if a meal waiver is on file. 1 rest break (10 min, clocked in).',
-          rows: k => [{ id:`c-${k}-meal`, name:'Meal break', meal:true, rule:'Must START before 8:15p — skip only with a meal waiver on file' },
-                      { id:`c-${k}-rest1`, name:'Rest break', rule:'Take mid-shift, around 6:00p' }] }
-      : { guide:'No meal break. 1 rest break (10 min, clocked in).',
-          rows: k => [{ id:`c-${k}-rest1`, name:'Rest break', rule: t === 'fri' ? 'Take mid-shift, around 6:15p' : 'Take mid-shift, around 5:45p' }] };
+    // Closers all have meal waivers on file: no meal line, 1 rest break
+    const plan = { guide:'No meal break (waiver on file). 1 rest break (10 min, clocked in).',
+      rows: k => [{ id:`c-${k}-rest1`, name:'Rest break', rule: t === 'wkday' ? 'Take mid-shift, around 6:00p' : t === 'fri' ? 'Take mid-shift, around 6:15p' : 'Take mid-shift, around 5:45p' }] };
     return ['d','e'].map(k => ({ slot:k, guide:plan.guide, breaks:plan.rows(k) }));
   }
 
