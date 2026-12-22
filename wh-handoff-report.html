@@ -1173,16 +1173,14 @@
     if (isSaturday()) return [
       { slot:'a', guide:'No meal break. 1 rest break (10 min, clocked in).',
         breaks:[{ id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:45a' }] },
-      { slot:'b', guide:'Meal break must start before 1:00p (30 min, clocked out) — skip only if a meal waiver is on file. 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-b-meal', name:'Meal break', meal:true, rule:'Must START before 1:00p — skip only with a meal waiver on file' },
-                { id:'o-b-rest1', name:'Rest break', rule:'Take before meal break, around 10:30a' }] },
+      { slot:'b', guide:'No meal break (waiver on file). 1 rest break (10 min, clocked in).',
+        breaks:[{ id:'o-b-rest1', name:'Rest break', rule:'Take mid-shift, around 11:00a' }] },
       { slot:'f', guide:'No meal break. 1 rest break (10 min, clocked in).',
         breaks:[{ id:'o-f-rest1', name:'Rest break', rule:'Take mid-shift, around 12:15p' }] },
     ];
     return [
-      { slot:'a', guide:'Meal waiver signed — no meal break needed, but mark the meal line daily. 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-a-meal', name:'Meal break', meal:true, rule:'Waiver on file — mark "waiver" unless a meal was taken' },
-                { id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:30a' }] },
+      { slot:'a', guide:'No meal break (waiver on file). 1 rest break (10 min, clocked in).',
+        breaks:[{ id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:30a' }] },
       { slot:'b', guide:'Meal break must start before 12:00p (30 min, clocked out). 2 rest breaks (10 min each, clocked in) — one before & one after the meal.',
         breaks:[{ id:'o-b-meal', name:'Meal break', meal:true, rule:'Must START before 12:00p (before 5th hour ends)' },
                 { id:'o-b-rest1', name:'Rest break 1', rule:'Take before meal break, around 9:30a' },
