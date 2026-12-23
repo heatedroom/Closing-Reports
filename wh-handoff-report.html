@@ -568,8 +568,8 @@
   </div>
 
   <!-- Break Log -->
-  <div class="section">
-    <div class="section-header"><div class="section-title-wrap"><span class="section-num">⏸</span><div><div class="section-title">Break Log</div><span class="section-sub">Check off each break that was taken</span></div></div></div>
+  <div class="section" id="o-breaks-section">
+    <div class="section-header"><div class="section-title-wrap"><span class="section-num">⏸</span><div><div class="section-title">Meal Break</div><span class="section-sub">Clock out for 30 min at the time listed for your shift</span></div></div></div>
     <div class="break-section" id="o-breaks"></div>
   </div>
 
@@ -752,23 +752,6 @@
       <div class="delivery-detail-wrap" id="m-delivery-detail-wrap">
         <label>What was delivered?</label>
         <textarea id="m-delivery-detail" placeholder="Describe the delivery..."></textarea>
-      </div>
-    </div>
-  </div>
-
-  <!-- Break Log -->
-  <div class="section">
-    <div class="section-header"><div class="section-title-wrap"><span class="section-num">⏸</span><div><div class="section-title">Break Log</div><span class="section-sub">Check off each break that was taken</span></div></div></div>
-    <div class="break-section">
-      <div class="break-cheatsheet">
-        <strong>Break Guide — Midday Block</strong>
-        <span><b>11:30a – 4p:</b> No meal break (under 5 hrs). 1 rest break (10 min, clocked in).</span>
-      </div>
-      <div class="break-role">
-        <div class="break-role-title">11:30a – 4p &nbsp;<span class="slot-name" data-slot="c"></span></div>
-        <div class="break-row">
-          <label class="break-cb-label"><input type="checkbox" id="m-c-rest1"><div class="break-cb-box"></div><span class="break-cb-text">Rest break taken <span style="color:#aaa;font-size:11px">(10 min · clocked in)</span> <span class="break-rule">⏰ Take mid-shift, around 1:45p</span></span></label>
-        </div>
       </div>
     </div>
   </div>
@@ -957,29 +940,16 @@
 
   <!-- Break Log -->
   <div class="section">
-    <div class="section-header"><div class="section-title-wrap"><span class="section-num">⏸</span><div><div class="section-title">Break Log</div><span class="section-sub">Check off each break that was taken</span></div></div></div>
+    <div class="section-header"><div class="section-title-wrap"><span class="section-num">⏸</span><div><div class="section-title">Meal Break</div><span class="section-sub">Clock out for 30 min at the time listed for your shift</span></div></div></div>
     <div class="break-section">
       <div class="break-cheatsheet">
-        <strong>Break Guide — Closing Block</strong>
-        <span><b>2p – 9p:</b> Meal break must start before 7:00p (30 min, clocked out). 2 rest breaks (10 min each, clocked in) — one before & one after the meal.</span>
-        <span><b>4p – 9p:</b> No meal break (5 hrs exactly — hard clock-out at 9:00p). 1 rest break (10 min, clocked in).</span>
+        <strong>Meal Break — Closing Block</strong>
+        <span><b>2p – 9p:</b> 30-min meal break, clocked out 6:30p – 7:00p.</span>
       </div>
       <div class="break-role">
         <div class="break-role-title">2p – 9p &nbsp;<span class="slot-name" data-slot="d"></span></div>
         <div class="break-row">
-          <label class="break-cb-label"><input type="checkbox" id="c-d-meal"><div class="break-cb-box"></div><span class="break-cb-text">Meal break taken <span style="color:#aaa;font-size:11px">(30 min · clocked out)</span> <span class="break-rule">⏰ Must START before 7:00p (before 5th hour ends)</span></span></label>
-        </div>
-        <div class="break-row">
-          <label class="break-cb-label"><input type="checkbox" id="c-d-rest1"><div class="break-cb-box"></div><span class="break-cb-text">Rest break 1 taken <span style="color:#aaa;font-size:11px">(10 min · clocked in)</span> <span class="break-rule">⏰ Take before meal break, around 3:30p</span></span></label>
-        </div>
-        <div class="break-row">
-          <label class="break-cb-label"><input type="checkbox" id="c-d-rest2"><div class="break-cb-box"></div><span class="break-cb-text">Rest break 2 taken <span style="color:#aaa;font-size:11px">(10 min · clocked in)</span> <span class="break-rule">⏰ Take after meal break, around 8:00p</span></span></label>
-        </div>
-      </div>
-      <div class="break-role">
-        <div class="break-role-title">4p – 9p &nbsp;<span style="font-size:11px;color:#aaa;font-weight:400">(hard clock-out at 9:00p)</span> <span class="slot-name" data-slot="e"></span></div>
-        <div class="break-row">
-          <label class="break-cb-label"><input type="checkbox" id="c-e-rest1"><div class="break-cb-box"></div><span class="break-cb-text">Rest break taken <span style="color:#aaa;font-size:11px">(10 min · clocked in)</span> <span class="break-rule">⏰ Take mid-shift, around 6:30p</span></span></label>
+          <label class="break-cb-label"><input type="checkbox" id="c-d-meal"><div class="break-cb-box"></div><span class="break-cb-text">Meal break taken <span style="color:#aaa;font-size:11px">(30 min · clocked out)</span> <span class="break-rule">⏰ Clock out 6:30p – 7:00p</span></span></label>
         </div>
       </div>
     </div>
@@ -1151,13 +1121,8 @@
 
   // Single source of truth for breaks (CA: 10-min rest per 4 hrs or major fraction; meal before end of 5th hr)
   const BREAKS = {
-    m: [
-      { slot:'c', breaks:[{ id:'m-c-rest1', name:'Rest break' }] },
-    ],
-    c: [
-      { slot:'d', breaks:[{ id:'c-d-meal', name:'Meal break' }, { id:'c-d-rest1', name:'Rest break 1' }, { id:'c-d-rest2', name:'Rest break 2' }] },
-      { slot:'e', breaks:[{ id:'c-e-rest1', name:'Rest break' }] },
-    ],
+    m: [],
+    c: [ { slot:'d', breaks:[{ id:'c-d-meal', name:'Meal break', meal:true, rule:'Clock out 6:30p – 7:00p' }] } ],
   };
 
 
@@ -1168,25 +1133,16 @@
   function getSections(shift) { return sectionConfigs[shift].filter(sc => !(sc.id === 'section-o4' && !isSaturday())); }
 
   // Opening breaks change on Saturdays; Midday & Closing are fixed
+  // Only the 7a – 2p (weekdays) & 2p – 9p shifts log a meal break; everyone else has a waiver on file
   function breakPlan(prefix) {
     if (prefix !== 'o') return BREAKS[prefix] || [];
-    if (isSaturday()) return [
-      { slot:'a', guide:'No meal break. 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:45a' }] },
-      { slot:'b', guide:'No meal break (waiver on file). 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-b-rest1', name:'Rest break', rule:'Take mid-shift, around 11:00a' }] },
-      { slot:'f', guide:'No meal break. 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-f-rest1', name:'Rest break', rule:'Take mid-shift, around 12:15p' }] },
-    ];
+    if (isSaturday()) return [];
     return [
-      { slot:'a', guide:'No meal break (waiver on file). 1 rest break (10 min, clocked in).',
-        breaks:[{ id:'o-a-rest1', name:'Rest break', rule:'Take mid-shift, around 8:30a' }] },
-      { slot:'b', guide:'Meal break must start before 12:00p (30 min, clocked out). 2 rest breaks (10 min each, clocked in) — one before & one after the meal.',
-        breaks:[{ id:'o-b-meal', name:'Meal break', meal:true, rule:'Must START before 12:00p (before 5th hour ends)' },
-                { id:'o-b-rest1', name:'Rest break 1', rule:'Take before meal break, around 9:30a' },
-                { id:'o-b-rest2', name:'Rest break 2', rule:'Take after meal break, around 1:00p' }] },
+      { slot:'b', guide:'30-min meal break, clocked out 11:30a – 12:00p.',
+        breaks:[{ id:'o-b-meal', name:'Meal break', meal:true, rule:'Clock out 11:30a – 12:00p' }] },
     ];
   }
+
 
   function renderBreaks() {
     const box = document.getElementById('o-breaks');
@@ -1194,7 +1150,8 @@
     const plan = breakPlan('o');
     const rest = '<span style="color:#aaa;font-size:11px">(10 min · clocked in)</span>';
     const meal = '<span style="color:#aaa;font-size:11px">(30 min · clocked out)</span>';
-    let html = `<div class="break-cheatsheet"><strong>Break Guide — ${isSaturday() ? 'Saturday' : 'Opening Block'}</strong>`
+    document.getElementById('o-breaks-section').style.display = plan.length ? '' : 'none';
+    let html = `<div class="break-cheatsheet"><strong>Meal Break — Opening Block</strong>`
       + plan.map(r => `<span><b>${slotTime(r.slot)}:</b> ${r.guide}</span>`).join('') + '</div>';
     plan.forEach(r => {
       html += `<div class="break-role"><div class="break-role-title">${slotTime(r.slot)} &nbsp;<span class="slot-name" data-slot="${r.slot}"></span></div>`
@@ -1638,7 +1595,7 @@
       l = l.trim(); if (/^(✅|❌|⚠)/.test(l)) { total++; if (l.startsWith('✅')) done++; }
     }));
     let out = `<div style="margin:0 0 14px;font-size:14px;">Checklist: <b>${done} of ${total}</b> tasks completed${done < total ? ' — anything missed is listed under Needs Attention' : ' ✓'}</div>`;
-    out += emailSec('Breaks', emailLines(data.breaks, fmtBreak));
+    if (data.breaks && data.breaks !== '—') out += emailSec('Meal Break', emailLines(data.breaks, fmtBreak));
     return out;
   }
 
